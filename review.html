@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>American History Review Game</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Georgia', serif;
+            background: linear-gradient(135deg, #1e3c72, #2a5298);
+            min-height: 100vh;
+            color: white;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .game-area {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 40px;
+            border: 1px solid rgba(255,255,255,0.2);
+            box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+        }
+
+        .score-board {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 15px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .score {
+            font-size: 1.5em;
+            font-weight: bold;
+        }
+
+        .progress-bar {
+            width: 300px;
+            height: 20px;
+            background: rgba(0,0,0,0.3);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4CAF50, #45a049);
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+
+        .question-card {
+            background: rgba(255,255,255,0.15);
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(255,255,255,0.2);
+            backdrop-filter: blur(5px);
+        }
+
+        .question-type {
+            display: inline-block;
+            background: rgba(255,255,255,0.2);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .question-text {
+            font-size: 1.3em;
+            margin-bottom: 25px;
+            line-height: 1.5;
+        }
+
+        .options {
+            display: grid;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .option {
+            background: rgba(255,255,255,0.1);
+            border: 2px solid rgba(255,255,255,0.3);
+            border-radius: 10px;
+            padding: 15px 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1.1em;
+        }
+
+        .option:hover {
+            background: rgba(255,255,255,0.2);
+            border-color: rgba(255,255,255,0.5);
+            transform: translateY(-2px);
+        }
+
+        .option.selected {
+            background: rgba(74, 144, 226, 0.3);
+            border-color: #4a90e2;
+        }
+
+        .option.correct {
+            background: rgba(76, 175, 80, 0.3);
+            border-color: #4CAF50;
+        }
+
+        .option.incorrect {
+            background: rgba(244, 67, 54, 0.3);
+            border-color: #f44336;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 25px;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-submit {
+            background: linear-gradient(45deg, #4CAF50, #45a049);
+        }
+
+        .btn-next {
+            background: linear-gradient(45deg, #2196F3, #1976D2);
+        }
+
+        .feedback {
+            margin-top: 20px;
+            padding: 20px;
+            border-radius: 10px;
+            font-size: 1.1em;
+            line-height: 1.6;
+        }
+
+        .feedback.correct {
+            background: rgba(76, 175, 80, 0.2);
+            border: 1px solid rgba(76, 175, 80, 0.5);
+        }
+
+        .feedback.incorrect {
+            background: rgba(244, 67, 54, 0.2);
+            border: 1px solid rgba(244, 67, 54, 0.5);
+        }
+
+        .final-score {
+            text-align: center;
+            padding: 40px;
+        }
+
+        .final-score h2 {
+            font-size: 2.5em;
+            margin-bottom: 20px;
+        }
+
+        .final-score .score-display {
+            font-size: 3em;
+            font-weight: bold;
+            margin: 20px 0;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .performance-message {
+            font-size: 1.4em;
+            margin: 20px 0;
+            opacity: 0.9;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+            
+            .header h1 {
+                font-size: 2em;
+            }
+            
+            .score-board {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .progress-bar {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎯 American History Review Game</h1>
+            <p>Master the Foundations of America</p>
+        </div>
+
+        <div class="game-area">
+            <div class="score-board">
+                <div class="score">Score: <span id="score">0</span>/<span id="total">0</span></div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progress"></div>
+                </div>
+                <div class="score">Question <span id="current">0</span> of <span id="totalQuestions">25</span></div>
+            </div>
+
+            <div id="questionArea"></div>
+            
+            <div id="finalScore" class="final-score" style="display: none;">
+                <h2>🎉 Game Complete!</h2>
+                <div class="score-display" id="finalScoreText"></div>
+                <div class="performance-message" id="performanceMessage"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                type: "Primary vs Secondary Sources",
+                question: "Which of the following would be considered a PRIMARY source for studying the American Revolution?",
+                options: [
+                    "A modern textbook chapter about the Boston Tea Party",
+                    "A diary entry written by a participant in the Boston Tea Party",
+                    "A documentary film about colonial resistance",
+                    "A Wikipedia article about the Sons of Liberty"
+                ],
+                correct: 1,
+                explanation: "A diary entry by a participant is a primary source because it was created by someone who directly experienced the event. The other options are secondary sources created later by people who weren't present."
+            },
+            {
+                type: "Source Credibility",
+                question: "When evaluating a historical source's credibility, which factor is MOST important?",
+                options: [
+                    "The length of the document",
+                    "Whether it supports your thesis",
+                    "The author's proximity to the events described",
+                    "The document's age"
+                ],
+                correct: 2,
+                explanation: "The author's proximity to events (both in time and experience) is crucial for credibility. A witness or participant will generally be more credible than someone writing centuries later, regardless of document length or whether it supports your argument."
+            },
+            {
+                type: "Declaration of Independence",
+                question: "According to the Declaration of Independence, governments derive their power from:",
+                options: [
+                    "Divine right of kings",
+                    "Military conquest",
+                    "The consent of the governed",
+                    "Wealthy landowners"
+                ],
+                correct: 2,
+                explanation: "The Declaration states that governments derive 'their just powers from the consent of the governed,' establishing the principle of popular sovereignty that would influence American democracy."
+            },
+            {
+                type: "Thesis Support",
+                question: "Which piece of evidence would BEST support the thesis: 'The Articles of Confederation created a weak central government'?",
+                options: [
+                    "The Articles required unanimous consent to amend",
+                    "The Articles established three branches of government",
+                    "The Articles created a strong executive branch",
+                    "The Articles gave Congress the power to tax directly"
+                ],
+                correct: 0,
+                explanation: "The unanimous consent requirement for amendments demonstrates weakness because it made the government nearly impossible to reform. The other options either describe strength or are factually incorrect about the Articles."
+            },
+            {
+                type: "Articles of Confederation",
+                question: "Which was a major weakness of the Articles of Confederation?",
+                options: [
+                    "Congress could declare war",
+                    "Congress could not tax citizens directly",
+                    "States could trade with each other",
+                    "Congress could make treaties"
+                ],
+                correct: 1,
+                explanation: "Congress's inability to tax citizens directly was a critical weakness. The national government had to rely on voluntary state contributions, making it financially dependent and ineffective."
+            },
+            {
+                type: "Northwest Ordinance",
+                question: "The Northwest Ordinance of 1787 was significant because it:",
+                options: [
+                    "Established the first national bank",
+                    "Created a process for territories to become states",
+                    "Abolished slavery in all territories",
+                    "Set up the electoral college system"
+                ],
+                correct: 1,
+                explanation: "The Northwest Ordinance established a systematic process for territories to achieve statehood, setting important precedents for westward expansion and democratic governance."
+            },
+            {
+                type: "Source Analysis",
+                question: "A historian finds a letter from 1776 criticizing King George III. To verify its authenticity, what should they examine FIRST?",
+                options: [
+                    "Whether the criticism seems harsh enough",
+                    "The paper type and ink composition",
+                    "If the letter supports their research hypothesis",
+                    "The letter's literary style"
+                ],
+                correct: 1,
+                explanation: "Physical evidence like paper and ink composition can be scientifically tested to verify the document's age and authenticity. This objective evidence is more reliable than subjective interpretations of content or style."
+            },
+            {
+                type: "Constitution",
+                question: "The Constitution replaced the Articles of Confederation primarily because:",
+                options: [
+                    "The Articles were too old-fashioned",
+                    "The Articles created a government that was too weak",
+                    "Foreign countries demanded a new government",
+                    "The Articles gave too much power to individual citizens"
+                ],
+                correct: 1,
+                explanation: "The Constitution was created because the Articles of Confederation proved inadequate - they created a weak central government that couldn't effectively govern, collect taxes, or maintain order."
+            },
+            {
+                type: "Declaration of Independence",
+                question: "The main purpose of the Declaration of Independence was to:",
+                options: [
+                    "Establish a new government structure",
+                    "Formally announce separation from Britain",
+                    "Create a system of laws",
+                    "Set up trade agreements with other nations"
+                ],
+                correct: 1,
+                explanation: "The Declaration's primary purpose was to formally announce and justify the American colonies' decision to break away from British rule and become independent states."
+            },
+            {
+                type: "Primary vs Secondary Sources",
+                question: "A historian studying the Constitutional Convention would find which source MOST valuable?",
+                options: [
+                    "James Madison's detailed notes from the Convention",
+                    "A 2020 biography of George Washington",
+                    "A high school textbook chapter on the Constitution",
+                    "A museum exhibit about the Founding Fathers"
+                ],
+                correct: 0,
+                explanation: "Madison's notes are a primary source from someone who was present and actively participating in the Convention. His detailed record provides firsthand insight into the debates and decision-making process."
+            },
+            {
+                type: "Refuting Thesis",
+                question: "Which evidence would BEST refute the thesis: 'The Constitution gave too much power to the federal government'?",
+                options: [
+                    "The Constitution created three branches of government",
+                    "The Constitution included a system of checks and balances",
+                    "The Constitution was ratified by the states",
+                    "The Constitution established federalism"
+                ],
+                correct: 1,
+                explanation: "The system of checks and balances specifically prevents any one branch from gaining too much power, directly countering the thesis. It shows the founders built in safeguards against excessive federal power."
+            },
+            {
+                type: "Declaration of Independence",
+                question: "The phrase 'Life, Liberty, and the pursuit of Happiness' in the Declaration represents:",
+                options: [
+                    "Rights granted by the government",
+                    "Natural rights that cannot be taken away",
+                    "Rights only for property owners",
+                    "Rights that must be earned through service"
+                ],
+                correct: 1,
+                explanation: "These are described as 'unalienable rights' or natural rights that exist inherently and cannot be legitimately taken away by any government. This concept came from Enlightenment philosophy, particularly John Locke."
+            },
+            {
+                type: "Source Credibility",
+                question: "When analyzing conflicting historical accounts, a historian should:",
+                options: [
+                    "Choose the account that's most dramatic",
+                    "Always believe the government's version",
+                    "Compare multiple sources and consider bias",
+                    "Pick the shortest explanation"
+                ],
+                correct: 2,
+                explanation: "Good historical analysis requires comparing multiple sources, understanding each author's potential bias, and looking for corroborating evidence. This helps build a more accurate and complete picture of events."
+            },
+            {
+                type: "Federalist vs Anti-Federalist",
+                question: "Federalists supported the Constitution because they believed:",
+                options: [
+                    "The Articles of Confederation were working well",
+                    "A stronger national government was necessary for stability",
+                    "Individual states should have more power",
+                    "The Constitution gave too much power to the people"
+                ],
+                correct: 1,
+                explanation: "Federalists argued that the weak central government under the Articles had failed and that a stronger national government was essential for economic stability, defense, and effective governance."
+            },
+            {
+                type: "Northwest Ordinance",
+                question: "The Northwest Ordinance banned slavery in the Northwest Territory, which was significant because:",
+                options: [
+                    "It was the first federal restriction on slavery expansion",
+                    "It immediately freed all enslaved people in America",
+                    "It was supported by all Southern states",
+                    "It applied to all existing states"
+                ],
+                correct: 0,
+                explanation: "This was the first time the federal government restricted slavery's expansion into new territories, setting an important precedent for future debates about slavery in western lands."
+            },
+            {
+                type: "Thesis Support",
+                question: "Which evidence would support the thesis: 'The Declaration of Independence was influenced by Enlightenment ideas'?",
+                options: [
+                    "It was written in 1776",
+                    "It mentions 'natural rights' and 'consent of the governed'",
+                    "It was signed by John Hancock first",
+                    "It criticizes King George III"
+                ],
+                correct: 1,
+                explanation: "Concepts like 'natural rights' and 'consent of the governed' come directly from Enlightenment philosophers like John Locke and Jean-Jacques Rousseau, showing clear intellectual influence."
+            },
+            {
+                type: "Articles of Confederation",
+                question: "Under the Articles of Confederation, each state had how many votes in Congress?",
+                options: [
+                    "Votes proportional to population",
+                    "Votes proportional to wealth",
+                    "One vote regardless of size",
+                    "Two votes each"
+                ],
+                correct: 2,
+                explanation: "Each state had exactly one vote in the Confederation Congress, regardless of population or size. This equal representation was later modified in the Constitution's House of Representatives."
+            },
+            {
+                type: "Constitution",
+                question: "The separation of powers in the Constitution means:",
+                options: [
+                    "Federal and state governments share power",
+                    "The three branches have distinct roles and can check each other",
+                    "Power is separated between North and South",
+                    "Military and civilian leadership are separate"
+                ],
+                correct: 1,
+                explanation: "Separation of powers divides the federal government into legislative, executive, and judicial branches, each with distinct functions and the ability to check the others' power to prevent tyranny."
+            },
+            {
+                type: "Source Analysis",
+                question: "A colonial newspaper editorial from 1775 would be most useful for understanding:",
+                options: [
+                    "The exact number of casualties at Lexington and Concord",
+                    "Public opinion and attitudes of the time",
+                    "Military strategies used by both sides",
+                    "The personal life of King George III"
+                ],
+                correct: 1,
+                explanation: "Newspaper editorials reflect public opinion and contemporary attitudes, giving insight into how people of the time viewed events. They're less reliable for specific facts or private information."
+            },
+            {
+                type: "Declaration of Independence",
+                question: "The Declaration lists grievances against King George III to:",
+                options: [
+                    "Justify the decision to declare independence",
+                    "Demand he lower taxes immediately",
+                    "Ask for better representation in Parliament",
+                    "Negotiate a peace treaty"
+                ],
+                correct: 0,
+                explanation: "The list of grievances serves as evidence and justification for why the colonists felt they had no choice but to declare independence. It shows they tried other solutions before taking this drastic step."
+            },
+            {
+                type: "Federalist vs Anti-Federalist",
+                question: "Which Federalist argument helped convince people to ratify the Constitution?",
+                options: [
+                    "The Constitution would eliminate all state governments",
+                    "The new government would be able to maintain order and pay debts",
+                    "The President would have unlimited power",
+                    "Individual rights were not important"
+                ],
+                correct: 1,
+                explanation: "Federalists effectively argued that the stronger federal government could maintain domestic order (like preventing Shays' Rebellion) and pay national debts, which the Articles government couldn't do."
+            },
+            {
+                type: "Refuting Evidence",
+                question: "Which fact would WEAKEN the argument that 'The Constitution was undemocratic'?",
+                options: [
+                    "Senators were originally chosen by state legislatures",
+                    "The Constitution required ratification by popularly elected state conventions",
+                    "The Electoral College elects the president",
+                    "The Constitution allowed slavery to continue"
+                ],
+                correct: 1,
+                explanation: "The ratification process through popularly elected state conventions showed democratic participation. Citizens voted for delegates who would decide on ratification, demonstrating popular involvement in creating the government."
+            },
+            {
+                type: "Articles of Confederation",
+                question: "Which statement about the Articles of Confederation is true?",
+                options: [
+                    "They created a strong executive branch",
+                    "They established a national court system",
+                    "They required states to contribute money voluntarily",
+                    "They gave Congress the power to tax individuals directly"
+                ],
+                correct: 2,
+                explanation: "Under the Articles, the national government had to rely on voluntary contributions from states since Congress lacked the power to tax citizens directly. This made the government financially weak and dependent."
+            },
+            {
+                type: "Northwest Ordinance",
+                question: "To become a state under the Northwest Ordinance, a territory needed:",
+                options: [
+                    "Permission from Britain",
+                    "A population of 60,000 free inhabitants",
+                    "Approval from all existing states",
+                    "To allow slavery"
+                ],
+                correct: 1,
+                explanation: "The Northwest Ordinance set 60,000 free inhabitants as the population threshold for statehood, creating a clear and democratic path for territorial expansion and self-governance."
+            },
+            {
+                type: "Primary vs Secondary Sources",
+                question: "Which characteristic makes a document a secondary source?",
+                options: [
+                    "It was written on old paper",
+                    "It was created by someone who did not witness the events",
+                    "It contains the author's opinions",
+                    "It was written in the 18th century"
+                ],
+                correct: 1,
+                explanation: "A secondary source is created by someone who did not directly experience or witness the events being described. They rely on other sources and accounts to reconstruct what happened."
+            }
+        ];
+
+        let currentQuestion = 0;
+        let score = 0;
+        let selectedOption = -1;
+        let gameStarted = false;
+        let studentAnswers = []; // Track all student answers
+
+        function startGame() {
+            currentQuestion = 0;
+            score = 0;
+            selectedOption = -1;
+            gameStarted = true;
+            studentAnswers = []; // Reset answers array
+            document.getElementById('finalScore').style.display = 'none';
+            document.getElementById('finalScore').innerHTML = `
+                <h2>🎉 Game Complete!</h2>
+                <div class="score-display" id="finalScoreText"></div>
+                <div class="performance-message" id="performanceMessage"></div>
+            `;
+            updateScoreBoard();
+            displayQuestion();
+        }
+
+        function displayQuestion() {
+            const question = questions[currentQuestion];
+            const questionArea = document.getElementById('questionArea');
+            
+            let optionsHTML = '';
+            question.options.forEach((option, index) => {
+                optionsHTML += `<div class="option" onclick="selectOption(${index})">${option}</div>`;
+            });
+            
+            questionArea.innerHTML = `
+                <div class="question-card">
+                    <div class="question-type">${question.type}</div>
+                    <div class="question-text">${question.question}</div>
+                    <div class="options">${optionsHTML}</div>
+                    <div class="buttons">
+                        <button class="btn btn-submit" onclick="submitAnswer()" id="submitBtn" disabled>Submit Answer</button>
+                    </div>
+                    <div id="feedback"></div>
+                </div>
+            `;
+            
+            selectedOption = -1;
+        }
+
+        function selectOption(index) {
+            // Remove previous selections
+            document.querySelectorAll('.option').forEach(opt => {
+                opt.classList.remove('selected');
+            });
+            
+            // Select new option
+            document.querySelectorAll('.option')[index].classList.add('selected');
+            selectedOption = index;
+            
+            // Enable submit button
+            document.getElementById('submitBtn').disabled = false;
+        }
+
+        function submitAnswer() {
+            if (selectedOption === -1) return;
+            
+            const question = questions[currentQuestion];
+            const options = document.querySelectorAll('.option');
+            const feedback = document.getElementById('feedback');
+            const submitBtn = document.getElementById('submitBtn');
+            
+            // Store student's answer
+            studentAnswers[currentQuestion] = selectedOption;
+            
+            // Disable all options and submit button
+            options.forEach(opt => opt.onclick = null);
+            submitBtn.disabled = true;
+            
+            // Show correct answer
+            options[question.correct].classList.add('correct');
+            if (selectedOption !== question.correct) {
+                options[selectedOption].classList.add('incorrect');
+            }
+            
+            // Update score and show feedback
+            const isCorrect = selectedOption === question.correct;
+            if (isCorrect) score++;
+            
+            feedback.innerHTML = `
+                <div class="feedback ${isCorrect ? 'correct' : 'incorrect'}">
+                    <strong>${isCorrect ? '✓ Correct!' : '✗ Incorrect'}</strong><br>
+                    ${question.explanation}
+                </div>
+            `;
+            
+            // Show next button or finish
+            const buttonsDiv = document.querySelector('.buttons');
+            if (currentQuestion < questions.length - 1) {
+                buttonsDiv.innerHTML = '<button class="btn btn-next" onclick="nextQuestion()">Next Question</button>';
+            } else {
+                buttonsDiv.innerHTML = '<button class="btn btn-next" onclick="showFinalScore()">See Final Score</button>';
+            }
+            
+            updateScoreBoard();
+        }
+
+        function nextQuestion() {
+            currentQuestion++;
+            displayQuestion();
+            updateScoreBoard();
+        }
+
+        function updateScoreBoard() {
+            document.getElementById('score').textContent = score;
+            document.getElementById('total').textContent = currentQuestion + (gameStarted ? 0 : 0);
+            document.getElementById('current').textContent = currentQuestion + 1;
+            document.getElementById('totalQuestions').textContent = questions.length;
+            
+            const progress = ((currentQuestion) / questions.length) * 100;
+            document.getElementById('progress').style.width = progress + '%';
+        }
+
+        function showFinalScore() {
+            document.getElementById('questionArea').style.display = 'none';
+            document.getElementById('finalScore').style.display = 'block';
+            
+            const percentage = Math.round((score / questions.length) * 100);
+            document.getElementById('finalScoreText').textContent = `${score}/${questions.length} (${percentage}%)`;
+            
+            let message = '';
+            if (percentage >= 90) {
+                message = '🏆 Outstanding! You\'ve mastered the foundations of American history!';
+            } else if (percentage >= 80) {
+                message = '🌟 Excellent work! You have a strong grasp of these concepts.';
+            } else if (percentage >= 70) {
+                message = '👍 Good job! Review the areas you missed and try again.';
+            } else if (percentage >= 60) {
+                message = '📚 Keep studying! Focus on understanding primary sources and the founding documents.';
+            } else {
+                message = '💪 Don\'t give up! Review your notes and try the game again.';
+            }
+            
+            document.getElementById('performanceMessage').textContent = message;
+            
+            // Show data submission form
+            showSubmissionForm(percentage);
+        }
+        
+        function showSubmissionForm(percentage) {
+            const studentName = prompt("Please enter your full name:");
+            if (!studentName) return;
+            
+            const timestamp = new Date().toLocaleString();
+            const topicBreakdown = calculateTopicBreakdown();
+            
+            const resultsText = `STUDENT NAME: ${studentName}
+DATE/TIME: ${timestamp}
+OVERALL SCORE: ${score}/${questions.length} (${percentage}%)
+
+${topicBreakdown}`;
+
+            const submissionHTML = `
+                <div style="margin-top: 30px; padding: 20px; background: rgba(255,255,255,0.1); border-radius: 15px; border: 1px solid rgba(255,255,255,0.2);">
+                    <h3 style="margin-bottom: 20px;">📋 Submit Your Results</h3>
+                    <p style="margin-bottom: 15px;"><strong>Step 1:</strong> Copy the text below (click the "Copy Results" button)</p>
+                    <p style="margin-bottom: 20px;"><strong>Step 2:</strong> Paste it into your teacher's Google Form</p>
+                    
+                    <textarea id="resultsTextarea" readonly style="width: 100%; height: 200px; padding: 12px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.3); background: rgba(0,0,0,0.3); color: white; font-family: monospace; font-size: 14px; margin-bottom: 15px; resize: vertical;">${resultsText}</textarea>
+                    
+                    <div style="display: flex; gap: 15px; justify-content: center; flex-wrap: wrap; margin-bottom: 20px;">
+                        <button class="btn" onclick="copyResults()" id="copyBtn">📋 Copy Results</button>
+                        <button class="btn" onclick="openGoogleForm()" id="openFormBtn">📝 Open Google Form</button>
+                        <button class="btn" onclick="startGame()">🔄 Play Again</button>
+                    </div>
+                    
+                    <div id="copyStatus" style="text-align: center; font-size: 14px;"></div>
+                    
+                    <div style="margin-top: 20px; padding: 15px; background: rgba(255,255,255,0.05); border-radius: 10px; border: 1px solid rgba(255,255,255,0.1);">
+                        <p style="font-size: 14px; opacity: 0.9; margin: 0;"><strong>📌 Teacher's Google Form Link:</strong></p>
+                        <p style="font-size: 14px; opacity: 0.7; margin: 5px 0 0 0;">Your teacher will provide the link to submit these results</p>
+                    </div>
+                </div>
+            `;
+            document.getElementById('finalScore').innerHTML += submissionHTML;
+        }
+        
+        function copyResults() {
+            const textarea = document.getElementById('resultsTextarea');
+            const copyBtn = document.getElementById('copyBtn');
+            const statusDiv = document.getElementById('copyStatus');
+            
+            // Select and copy the text
+            textarea.select();
+            textarea.setSelectionRange(0, 99999); // For mobile devices
+            
+            try {
+                document.execCommand('copy');
+                statusDiv.innerHTML = '<p style="color: #4CAF50;">✅ Results copied! Now paste them into your teacher\'s Google Form.</p>';
+                copyBtn.textContent = '✅ Copied!';
+                setTimeout(() => {
+                    copyBtn.textContent = '📋 Copy Results';
+                }, 3000);
+            } catch (err) {
+                statusDiv.innerHTML = '<p style="color: #f44336;">Please manually select and copy the text above.</p>';
+            }
+        }
+        
+        function openGoogleForm() {
+            alert('Your teacher will provide the Google Form link. Copy your results first, then go to the form link your teacher gives you.');
+        }
+        
+        function calculateTopicBreakdown() {
+            const topics = {};
+            let detailedResults = [];
+            
+            // Track performance by topic
+            for (let i = 0; i < questions.length; i++) {
+                const question = questions[i];
+                const topic = question.type;
+                
+                if (!topics[topic]) {
+                    topics[topic] = { correct: 0, total: 0 };
+                }
+                
+                topics[topic].total++;
+                if (studentAnswers[i] === question.correct) {
+                    topics[topic].correct++;
+                }
+                
+                // Add detailed question result
+                detailedResults.push(`Q${i+1} (${topic}): ${studentAnswers[i] === question.correct ? 'Correct' : 'Incorrect'}`);
+            }
+            
+            // Format topic summary
+            let summary = 'TOPIC BREAKDOWN:\n';
+            Object.keys(topics).forEach(topic => {
+                const percent = Math.round((topics[topic].correct / topics[topic].total) * 100);
+                summary += `${topic}: ${topics[topic].correct}/${topics[topic].total} (${percent}%)\n`;
+            });
+            
+            summary += '\nDETAILED RESULTS:\n' + detailedResults.join('\n');
+            return summary;
+        }
+
+        // Start the game when page loads
+        window.onload = function() {
+            startGame();
+        };
+    </script>
+</body>
+</html>
